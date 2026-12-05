@@ -208,17 +208,19 @@ function candidates(h,mode){const R=h.range+h.r+150,ed=h.dmg*(h.fury>0?2:1);if(m
 function attackPress(h,mode){mode=mode||'main';heldMode=mode;const L=candidates(h,mode);if(!L.length){if(h.isP)toast(mode=='tower'?'No tower in range':mode=='creep'?'No creep in range':'No enemy in range');return}
  let t=L[0];if(h.order&&h.order.mode==mode&&live(h.order.t)&&L.length>1){const i=L.indexOf(h.order.t);if(i>=0)t=L[(i+1)%L.length]}h.order={t,mode};h.path=null;const R=h.range+h.r+t.r;if(dist(h,t)<=R+4&&h.cd<=0&&h.windup<=0&&h.stun<=0)attack(h,t)}
 function orderOk(h,t){return live(t)&&!t.inv&&t.lift<=0&&dist(h,t)<620&&(t.team==h.team?t.hp<t.max*.5:(seenBy(t,h.team)&&t.vis!==false))}
-function playerCtl(dt){const h=P;if(h.dead>0||h.stun>0||h.hex>0||h.lift>0||h.dash||h.charge)return;
+function playerCtl(dt){const h=P;h.idleT=(h.idleT||0)-dt;if(h.dead>0||h.stun>0||h.hex>0||h.lift>0||h.dash||h.charge)return;
  let mx=jx,my=jy;const K=window.keys||{};if(K.a||K.arrowleft)mx-=1;if(K.d||K.arrowright)mx+=1;if(K.w||K.arrowup)my-=1;if(K.s||K.arrowdown)my+=1;const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}window.joyVec=[mx,my];const moving=ml>.15;
  if(h.chan){if(moving){h.chan=null;say('Teleport cancelled','#8a8075')}return}
  if(h.order&&!orderOk(h,h.order.t))h.order=null;
  if(!h.order&&held){const L=candidates(h,heldMode);if(L.length)h.order={t:L[0],mode:heldMode}}
- const mv=()=>{const sp=spdOf(h);stepMove(h,mx*sp*dt,my*sp*dt);const l=Math.hypot(mx,my);h.fx=mx/l;h.fy=my/l;h.walk+=sp*dt*.13;h.mov=true};
+ const mv=()=>{h.idleT=.35;const sp=spdOf(h);stepMove(h,mx*sp*dt,my*sp*dt);const l=Math.hypot(mx,my);h.fx=mx/l;h.fy=my/l;h.walk+=sp*dt*.13;h.mov=true};
+ if(moving&&!held){h.order=null;if(h.windup>0){h.windup=0;h.atkT=0;h.cd=Math.min(h.cd,.1)}}
  if(h.order){const t=h.order.t,R=h.range+h.r+t.r,inR=dist(h,t)<=R+4;
   if(inR&&(h.cd<=0||h.windup>0)){face(h,t);if(h.cd<=0&&h.windup<=0)attack(h,t);return}
-  if(moving){if(!held&&!inR)h.order=null;mv();return}
+  if(moving){mv();return}
   if(inR){face(h,t);return}goTo(h,t.x,t.y,dt,R-2);return}
  if(moving){mv();return}
+ if(h.idleT>0)return;
  if(h.cd<=0&&h.windup<=0){const t=heroTarget(h);if(t&&!isStruct(t)&&t.team!=h.team)attack(h,t)}}
 function power(e){return e.hp*(.6+e.lvl*.08)+e.dmg/e.rate*25+(e.abCd[3]<=0&&e.rank[3]?400:0)}
 function heroesNear(h,team,r){return HEROS.filter(e=>e.team==team&&live(e)&&dist(e,h)<r&&(team==h.team||e.invis<=0||(e.revealed&&e.revealed[h.team])))}
