@@ -9,6 +9,12 @@ const PERSONA={
  oriel:{bio:'A dawn priestess who walked out of a burning temple without a scratch. Wherever she goes, the fallen find the strength to stand again.',spawn:['Light guide us.'],kill:['Rest now.','Be at peace.'],ult:['Let there be light!'],death:['The dawn will come again.'],low:['I must recover.']},
  grothak:{bio:'Grothak has been dead for three hundred years and keeps practicing swamp magic out of pure stubbornness. His curses are older than most kingdoms.',spawn:['Bones creak. Curses brew.'],kill:['Hehehe. Toad soup.','Croak.'],ult:['Breathe deep the plague!'],death:['I will be back. I am good at that.'],low:['Old bones, old bones.']},
  kestrel:{bio:'A bounty hunter who has chased contracts across three kingdoms. She charges extra for heroes, and double for kings.',spawn:['Contract accepted.'],kill:['Bounty collected.','Clean shot.'],ult:['Rain of steel!'],death:['Should have charged more...'],low:['Not worth dying for.']},
+ thorne:{bio:'Thorne swore an oath to a dead king and kept it anyway. Where he plants his shield, the line does not break.',spawn:['The oath holds.'],kill:['Yield.','The line holds.'],ult:['Stand and be judged!'],death:['My oath... ends...'],low:['I will not kneel.']},
+ hask:{bio:'Hask drags the living back to the grave one chain-length at a time. He hums while he works.',spawn:['Fresh meat on the road.'],kill:['Come here!','Mine now.'],ult:['Into the pit!'],death:['The chain... slips...'],low:['Still hungry...']},
+ lyra:{bio:'Lyra only hunts under the moon. Her targets never see her, only the silver flash before the dark.',spawn:['The moon is watching.'],kill:['Gone with the night.','Quiet now.'],ult:['Moonfall!'],death:['The light... fades...'],low:['Time to vanish.']},
+ mordecai:{bio:'Mordecai learned his craft in a crypt and never left. The dead answer when he calls, and they are not gentle.',spawn:['Rise, my servants.'],kill:['Another for the crypt.','Your bones are mine.'],ult:['Rise! RISE!'],death:['I will... return...'],low:['My servants! To me!']},
+ ira:{bio:'Ira keeps the last flame of a burned temple. She heals her friends and lets the sun judge everyone else.',spawn:['Dawn comes for us all.'],kill:['Burned clean.','The sun has spoken.'],ult:['Let the dawn fall!'],death:['The light... endures...'],low:['Shield me, sun!']},
+ korr:{bio:'Korr was a slave in the iron pits until he broke his chains over his master. He has been breaking things since.',spawn:['Iron breaks. I do not.'],kill:['Crushed!','Next!'],ult:['From the sky!'],death:['Chains... again...'],low:['Pain is nothing!']},
  ulmar:{bio:'Ulmar fights hardest when he is bleeding. His clan says he was born angry and has never once calmed down.',spawn:['Blood for the battle!'],kill:['MORE!','Weak!'],ult:['Nothing stops me!'],death:['Good... fight...'],low:['Just a scratch!']}};
 const CHAR={
  ashka:{body:'Rogue',show:['Knife','Knife_Offhand'],style:'dual',tint:'#ffcdb8',sc:1},
@@ -21,6 +27,13 @@ const CHAR={
  grothak:{body:'Skeleton_Mage',att:[['Skeleton_Staff','r']],style:'staff',tint:'#c8f0b0',sc:1.06},
  kestrel:{body:'Rogue',show:['1H_Crossbow','Knife_Offhand'],style:'r1',tint:'#f0e6d2',sc:1},
  ulmar:{body:'Barbarian',show:['1H_Axe','1H_Axe_Offhand'],hide:['Barbarian_Hat'],style:'dual',tint:'#ffc2b2',sc:1.1},
+ thorne:{body:'Knight',show:['1H_Sword','Spike_Shield'],style:'1h',tint:'#b8c0cc',sc:1.06},
+ hask:{body:'Skeleton_Warrior',att:[['Skeleton_Axe','r']],style:'1h',tint:'#c8a090',sc:1.18},
+ lyra:{body:'Rogue_Hooded',show:['Knife','Knife_Offhand'],style:'dual',tint:'#8a9cff',sc:.98},
+ mordecai:{body:'Skeleton_Mage',att:[['Skeleton_Staff','r']],style:'staff',tint:'#b8a0e0',sc:1.08},
+ ira:{body:'Mage',show:['2H_Staff'],style:'staff',tint:'#ffd890',sc:1},
+ korr:{body:'Barbarian',show:['1H_Axe','Barbarian_Round_Shield'],style:'1h',tint:'#a8b0b8',sc:1.22},
+ summon:{body:'Skeleton_Warrior',att:[['Skeleton_Blade','r']],style:'1h',tint:'#a890d0',sc:.88},
  mel0:{body:'Knight',show:['1H_Sword','Round_Shield'],hide:['Knight_Cape'],style:'1h',tint:'#b8ccff',sc:.78},
  rng0:{body:'Mage',show:['1H_Wand'],hide:['Mage_Cape'],style:'staff',tint:'#b8ccff',sc:.74},
  mel1:{body:'Skeleton_Minion',att:[['Skeleton_Blade','r']],style:'1h',tint:'#ffc4b4',sc:.8},
@@ -37,7 +50,7 @@ function prepBody(name,g){const root=g.scene;const rig=root.getObjectByName('Rig
  const ws=new Set();for(const hs of['handslotr','handslotl']){const b=root.getObjectByName(hs);if(b)b.traverse(o=>{if(o!==b&&o.name)ws.add(o.name)})}WSET[name]=ws;T[name]=root}
 CH.load=function(onProgress){loader=new THREE.GLTFLoader();const files=[['anims','assets/anims.json'],...BODIES.map(b=>[b,'assets/'+b+'.json']),...WEAP.map(w=>['w_'+w,'assets/'+w+'.json'])];let done=0;
  return Promise.all(files.map(([k,url])=>new Promise((res,rej)=>loader.load(url,g=>{done++;CH.progress=done/files.length;onProgress&&onProgress(CH.progress);if(k=='anims'){for(const c of g.animations)CLIPS[c.name]=c}else if(k.startsWith('w_'))W[k.slice(2)]=g.scene;else prepBody(k,g);res()},undefined,e=>rej(e))))).then(()=>{CH.ready=true}).catch(e=>{console.warn('assets failed',e);CH.failed=true})};
-function matFor(key,cfg,src,ghost){const k=key+'|'+src.uuid+(ghost?'g':'');if(MATS[k])return MATS[k];const m=src.clone();m.color=new THREE.Color(cfg.tint||'#ffffff');m.roughness=.55;m.metalness=.15;m.envMapIntensity=.9;if(ghost){m.transparent=true;m.opacity=.35}else if(R3.fogPatch)R3.fogPatch(m,'0.30,0.27,0.24');return MATS[k]=m}
+function matFor(key,cfg,src,ghost){const k=key+'|'+src.uuid+(ghost?'g':'');if(MATS[k])return MATS[k];const m=src.clone();m.color=new THREE.Color(cfg.tint||'#ffffff').multiplyScalar(key.length>4&&!/^(mel|rng)/.test(key)?.86:.92);m.roughness=.72;m.metalness=.22;m.envMapIntensity=.75;if(ghost){m.transparent=true;m.opacity=.35}else if(R3.fogPatch)R3.fogPatch(m,'0.30,0.27,0.24','7.0');return MATS[k]=m}
 CH.has=key=>CH.ready&&!!CHAR[key];
 CH.make=function(key){const cfg=CHAR[key];const root=THREE.SkeletonUtils.clone(T[cfg.body]);const ws=WSET[cfg.body];const show=new Set(cfg.show||[]),hide=new Set(cfg.hide||[]);
  root.traverse(o=>{if(ws.has(o.name)&&!show.has(o.name))o.visible=false;if(hide.has(o.name))o.visible=false});
@@ -47,7 +60,7 @@ CH.make=function(key){const cfg=CHAR[key];const root=THREE.SkeletonUtils.clone(T
  return{g,type:'kk',key,cfg,mixer,meshes,cur:null,action:null,lock:0,atkN:0,castN:0,movT:0,dead:false}};
 CH.setGhost=function(m,on){if(m.ghost==on)return;m.ghost=on;for(const o of m.meshes)o.material=matFor(m.key,m.cfg,o.userData.src,on)};
 function play(m,name,once,ts,fade){const clip=CLIPS[name];if(!clip)return;if(!once&&m.cur==name){m.action.timeScale=ts||1;return}const a=m.mixer.clipAction(clip);a.reset();a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,Infinity);a.clampWhenFinished=!!once;a.timeScale=ts||1;a.enabled=true;a.setEffectiveWeight(1);if(m.action&&m.action!==a)a.crossFadeFrom(m.action,fade==null?.12:fade,false);a.play();m.action=a;m.cur=name;m.lock=once?clip.duration/(ts||1)*.92:0}
-function castClip(u,m){const ab=u.def&&u.def.ab[u.castI||0];const ty=ab?ab.type:'';const melee=!u.ranged;if(ty=='dash'||ty=='charge'||(ty=='blink'&&!ab.behind))return['Dodge_Forward',1.2];if(ab&&ab.behind)return[ATK[m.cfg.style][0],1.8];if(ty=='nova')return melee?['2H_Melee_Attack_Spin',2.2]:['Spellcast_Raise',2.2];if(ty=='cone')return melee?[ATK[m.cfg.style][1]||ATK[m.cfg.style][0],1.5]:['Spellcast_Shoot',1.4];if(ty=='buff'||ty=='teambuff'||ty=='heal')return['Spellcast_Raise',2];if((u.castI==3)&&(ty=='zone'||ty=='storm'))return['Spellcast_Long',2.2];if(ty=='trap'||ty=='summon')return['Throw',1.6];return['Spellcast_Shoot',1.5]}
+function castClip(u,m){const ab=u.def&&u.def.ab[u.castI||0];const ty=ab?ab.type:'';const melee=!u.ranged;if(ty=='dash'||ty=='charge'||(ty=='blink'&&!ab.behind))return['Dodge_Forward',1.2];if(ab&&ab.behind)return[ATK[m.cfg.style][0],1.8];if(ty=='nova')return melee?['2H_Melee_Attack_Spin',2.2]:['Spellcast_Raise',2.2];if(ty=='cone')return melee?[ATK[m.cfg.style][1]||ATK[m.cfg.style][0],1.5]:['Spellcast_Shoot',1.4];if(ty=='buff'||ty=='teambuff'||ty=='heal')return['Spellcast_Raise',2];if((u.castI==3)&&(ty=='zone'||ty=='storm'))return['Spellcast_Long',2.2];if(ty=='trap'||ty=='summon'||ty=='hook')return['Throw',1.6];if(ty=='leap')return['Dodge_Forward',.9];if(ty=='rot'||ty=='army'||ty=='shield')return['Spellcast_Raise',2];if(ty=='silencez')return['Spellcast_Long',2.2];return['Spellcast_Shoot',1.5]}
 CH.anim=function(m,u,t,dt){m.lock-=dt;const dead=!u.alive||(u.kind=='hero'&&u.dead>0);
  if(dead){if(!m.dead){m.dead=true;play(m,Math.random()<.5?'Death_A':'Death_B',true,1.1,.1)}m.mixer.update(dt);return}
  if(m.dead){m.dead=false;m.cur=null}
